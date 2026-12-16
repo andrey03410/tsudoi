@@ -2,13 +2,15 @@
 
 `compose.yaml` подключает четыре образа и воркер Hibiki. Caddy публикует Tsudoi на `443`, Hibiki на `8443`, Douga на `8444` и Asobiba на `8445`. На `80` Caddy обслуживает проверку домена для ACME и редиректы. Для первого запуска подключите техническое DNS-имя к публичному IP VPS.
 
+На Cloud4box `DEPLOY_HOST` в GitHub Actions и `PUBLIC_HOST` в Caddy равны `923573.cloud4box.ru`. Для кабинета и Keycloak задан отдельный `KANAME_HOST=153.79.180.82`. В примерах ниже `<host>` означает `PUBLIC_HOST`.
+
 Скопируйте `compose.yaml`, `Caddyfile`, `receive.sh` и `release.sh` в `/srv/friends` на машине с Docker Compose v2 и SQLite CLI. Создайте каталоги `data/{tsudoi,hibiki,douga,asobiba}` для UID/GID `1000` и доступные администратору `env/`, `backups/`. В `images.env` задайте `IMAGE_OWNER` с владельцем пакетов GHCR.
 
 Рабочие файлы среды создаются на VPS:
 
 | Файл | Параметры |
 |---|---|
-| `env/caddy.env` | `PUBLIC_HOST`, при необходимости `ACME_CA` |
+| `env/caddy.env` | `PUBLIC_HOST`, `KANAME_HOST`, при необходимости `ACME_CA` |
 | `env/tsudoi.env` | `TSUDOI_ORIGIN=https://<host>`, `TSUDOI_TRUST_PROXY=172.26.10.2` |
 | `env/hibiki.env` | `PUBLIC_URL=https://<host>:8443` |
 | `env/douga.env` | `AUTH_URL=https://<host>:8444`, `DOUGA_PUBLIC_URL=https://<host>:8444`, `AUTH_TRUST_HOST=true`, случайный `AUTH_SECRET`, `DATABASE_URL=file:/app/storage/douga.db` |
