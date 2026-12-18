@@ -15,3 +15,5 @@
 [Задача](features/05-kaname/README.md) · [Приёмка](features/05-kaname/verify.md)
 
 [Задача 06](features/06-realtime-availability/README.md) сохраняет доставку событий другим соединениям при ошибке проверки прав одного участника.
+
+[Задача 07](features/07-shared-storage/README.md) переводит вложения на общее хранилище Kaname: отказ при нехватке места называет общее хранилище, кабинет показывает его заполнение. [PR #9](https://github.com/andrey03410/tsudoi/pull/9)

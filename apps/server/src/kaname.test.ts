@@ -32,6 +32,8 @@ test("Tsudoi applies the Kaname role, group quota and revocation to a live sessi
           groups: 1,
         },
         permissions: { heavy: false, html: true },
+        // Kaname 06: limits.storageBytes is the shared pool minus the other sites.
+        storage: { poolBytes: 5_000_000_000, usedBytes: 0, byService: { douga: 0, hibiki: 0, asobiba: 0, tsudoi: 0 }, unreported: [] },
       }),
     );
   });
@@ -98,6 +100,27 @@ test("Tsudoi applies the Kaname role, group quota and revocation to a live sessi
     1,
   );
   const groupId = groups.find((r) => r.statusCode === 200)!.json().id;
+  const upload = (bytes: number) => {
+    const boundary = "tsudoi-kaname-test";
+    return app.inject({
+      method: "POST",
+      url: "/api/chats/" + groupId + "/uploads",
+      headers: { cookie: "tsudoi_session=" + token, "content-type": "multipart/form-data; boundary=" + boundary },
+      payload: Buffer.concat([
+        Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="a.bin"\r\nContent-Type: application/octet-stream\r\n\r\n`),
+        Buffer.alloc(bytes, 7),
+        Buffer.from(`\r\n--${boundary}--\r\n`),
+      ]),
+    });
+  };
+  assert.equal((await upload(60)).statusCode, 201);
+  const over = await upload(60);
+  assert.equal(over.statusCode, 413);
+  assert.equal(over.json().error.code, "storage_quota", over.body);
+  assert.match(over.body, /общем хранилище/);
+  const account = (await app.inject({ url: "/api/kaname/account", cookies })).json();
+  assert.equal(account.storage.poolBytes, 5_000_000_000);
+  assert.equal(account.usage.storageBytes, 60);
   const invited = "/api/chats/" + groupId + "/invites";
   assert.equal((await app.inject({ method: "POST", url: invited, cookies })).statusCode, 403);
   process.env.KANAME_GUESTS = "1";
