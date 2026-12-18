@@ -1,6 +1,6 @@
 ---
 track: product
-stage: product
+stage: tech
 branch: codex/07-shared-storage
 pr:
 started: 2026-12-18
@@ -15,7 +15,7 @@ merged:
 ## Стадии
 
 - [x] Бриф — [brief.md](brief.md)
-- [ ] Продукт — [product.md](product.md)
+- [x] Продукт — [product.md](product.md)
 - [ ] Техника — [tech.md](tech.md)
 - [ ] План — [plan.md](plan.md)
 - [ ] Реализация и проверки — [verify.md](verify.md)
