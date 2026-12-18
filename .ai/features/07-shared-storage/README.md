@@ -1,6 +1,6 @@
 ---
 track: product
-stage: tech
+stage: plan
 branch: codex/07-shared-storage
 pr:
 started: 2026-12-18
@@ -16,7 +16,7 @@ merged:
 
 - [x] Бриф — [brief.md](brief.md)
 - [x] Продукт — [product.md](product.md)
-- [ ] Техника — [tech.md](tech.md)
+- [x] Техника — [tech.md](tech.md)
 - [ ] План — [plan.md](plan.md)
 - [ ] Реализация и проверки — [verify.md](verify.md)
 - [ ] Проверка владельцем — автономный режим
