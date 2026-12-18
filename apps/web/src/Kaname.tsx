@@ -28,10 +28,15 @@ export function useKaname() {
   }, []);
   return value;
 }
+/** Own bytes are live; the other sites come from Kaname's last known report. */
+function shared(own: number, storage: { usedBytes: number; byService: Record<string, number> }) {
+  return own + Math.max(0, storage.usedBytes - (storage.byService.tsudoi ?? 0));
+}
 export function KanameAccount({ admin }: { admin: boolean }) {
   const settings = useKaname();
   const [quota, setQuota] = useState<{
     limits: Record<string, number | null>;
+    storage?: { poolBytes: number | null; usedBytes: number; byService: Record<string, number> };
     usage: { storageBytes: number; counts: Record<string, number> };
   }>();
   useEffect(() => {
@@ -51,14 +56,20 @@ export function KanameAccount({ admin }: { admin: boolean }) {
   }, [settings]);
   if (!settings?.enabled || !settings.publicUrl) return null;
   const fmt = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
+  const mb = (bytes: number) => fmt.format(bytes / 1000000) + " МБ";
   return (
     <section aria-label="Кабинет Kaname">
-      {quota && (
+      {quota && quota.storage && (
         <p>
-          Хранилище · {fmt.format(quota.usage.storageBytes / 1000000)} МБ
-          {quota.limits.storageBytes !== null
-            ? " из " + fmt.format(quota.limits.storageBytes / 1000000) + " МБ"
-            : " · без лимита"}
+          Хранилище Tsudoi · {mb(quota.usage.storageBytes)}. Общее хранилище всех сервисов ·{" "}
+          {mb(shared(quota.usage.storageBytes, quota.storage))}
+          {quota.storage.poolBytes === null ? " · без лимита" : " из " + mb(quota.storage.poolBytes)}
+        </p>
+      )}
+      {quota && !quota.storage && (
+        <p>
+          Хранилище · {mb(quota.usage.storageBytes)}
+          {quota.limits.storageBytes !== null ? " из " + mb(quota.limits.storageBytes) : " · без лимита"}
         </p>
       )}
       {quota && (

@@ -11,6 +11,9 @@ import type { SiteActor } from "./kaname.js";
 import { requireActor } from "./auth.js";
 import { membership } from "./chat-access.js";
 import type { AppContext } from "./context.js";
+
+/** Kaname 06: limits.storageBytes is the pool shared by all sites minus the other sites. */
+const SHARED_STORAGE_FULL = "Недостаточно места в общем хранилище. Освободите место в любом сервисе.";
 import { fail } from "./errors.js";
 
 const FILE_LIMIT = 25 * 1024 * 1024;
@@ -118,7 +121,8 @@ export function registerMediaRoutes(app: FastifyInstance, context: AppContext) {
             const bytes = Buffer.from(chunk);
             if (head.length < 12) head = Buffer.concat([head, bytes.subarray(0, 12 - head.length)]);
             size += bytes.length;
-            if (size > fileLimit || quota != null && existing + size > quota) fail(413, "file_too_large", "Превышен лимит размера загрузки.");
+            if (size > fileLimit) fail(413, "file_too_large", "Превышен лимит размера загрузки.");
+            if (quota != null && existing + size > quota) fail(413, "storage_quota", SHARED_STORAGE_FULL);
             yield bytes;
           }
         }, createWriteStream(path, { flags: "wx", mode: 0o600 }));
@@ -134,7 +138,7 @@ export function registerMediaRoutes(app: FastifyInstance, context: AppContext) {
         await membership(tx, chatId, actor.id, now);
         if (currentLimit != null) {
           const used = await tx.attachment.aggregate({where:{uploadedById:actor.id},_sum:{size:true}});
-          if ((used._sum.size ?? 0) + data.size > currentLimit) fail(409, "storage_quota", "Недостаточно свободного места в Tsudoi.");
+          if ((used._sum.size ?? 0) + data.size > currentLimit) fail(409, "storage_quota", SHARED_STORAGE_FULL);
         }
         return tx.attachment.create({ data: { ...data, chatId, uploadedById: actor.id, createdAt: now }, select: publicFields });
       });
